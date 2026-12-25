@@ -3,11 +3,11 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    steps:
-      - run: uname -a
   mac:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        m: [macos-26, macos-26-intel, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.m }}
     steps:
-      - run: sw_vers
+      - run: sw_vers; ls -d /Applications/Xcode*.app

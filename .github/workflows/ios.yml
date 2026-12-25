@@ -14,6 +14,10 @@ on:
         description: "App Store Connect'e yükle (false = yalnız imzasız derleme denemesi)"
         required: false
         default: "true"
+      makine:
+        description: "Mac türü (macos-26, macos-26-intel, macos-15)"
+        required: false
+        default: "macos-26"
 
 permissions:
   contents: read
@@ -24,7 +28,7 @@ env:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: ${{ inputs.makine }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
