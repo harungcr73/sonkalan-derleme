@@ -1,0 +1,13 @@
+name: Deneme
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - run: uname -a
+  mac:
+    runs-on: macos-26
+    steps:
+      - run: sw_vers
