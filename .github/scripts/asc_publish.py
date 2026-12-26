@@ -14,7 +14,7 @@ VERSION = "1.0.0"
 WN = {}  # ilk sürümde güncelleme notu olmaz
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
-SITE = "https://harungcr73.github.io/sonkalan-privacy/"
+SITE = "https://harungcr73.github.io/misafirgeliyor-privacy/"
 URL = SITE  # gizlilik
 SUPPORT = SITE
 _tok = [0, ""]
@@ -153,8 +153,8 @@ def metin(a):
     dene("içerik hakları", lambda: patch("/v1/apps/%s" % a["id"], "apps", a["id"], {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}))
     i = info(a)
     dene("kategori", lambda: patch("/v1/appInfos/%s" % i["id"], "appInfos", i["id"], None, {
-        "primaryCategory": rel("appCategories", "GAMES"), "primarySubcategoryOne": rel("appCategories", "GAMES_ACTION"),
-        "primarySubcategoryTwo": rel("appCategories", "GAMES_STRATEGY")}))
+        "primaryCategory": rel("appCategories", "GAMES"), "primarySubcategoryOne": rel("appCategories", "GAMES_CASUAL"),
+        "primarySubcategoryTwo": rel("appCategories", "GAMES_PUZZLE")}))
     il = {x["attributes"]["locale"]: x["id"] for x in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"])}
     vl = {x["attributes"]["locale"]: x["id"] for x in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"])}
     for loc, (name, sub, desc, kw, promo) in L.items():
@@ -184,8 +184,8 @@ def yas(a):
     cur = d["attributes"]
     print("  mevcut", json.dumps(cur))
     want = {
-        "violenceCartoonOrFantasy": "NONE", "violenceRealistic": "FREQUENT_OR_INTENSE", "violenceRealisticProlongedGraphicOrSadistic": "NONE",
-        "horrorOrFearThemes": "INFREQUENT_OR_MILD", "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE",
+        "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD", "violenceRealistic": "NONE", "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+        "horrorOrFearThemes": "NONE", "gunsOrOtherWeapons": "NONE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE",
         "sexualContentOrNudity": "NONE", "sexualContentGraphicAndNudity": "NONE", "alcoholTobaccoOrDrugUseOrReferences": "NONE", "medicalOrTreatmentInformation": "NONE",
         "gamblingSimulated": "NONE", "contests": "NONE", "gambling": False, "unrestrictedWebAccess": False, "lootBox": False, "messagingAndChat": False,
         "userGeneratedContent": False, "advertising": False, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
@@ -280,17 +280,17 @@ def video(a):
            (("onizleme_%s.mp4", "IPHONE_67"),), {"mimeType": "video/mp4", "previewFrameTimeCode": "00:00:01:15"})
 
 
-NOT = """1. Purpose: Son Kalan ("last one standing") is an offline, single-player top-down stealth shooter. The player is the last soldier of a squad and must reach and defuse a bomb while up to five computer-controlled enemies guard the building. The core idea is sound: footsteps show as rings, and each beep of the bomb covers the player's own noise. There is shooting and some blood, drawn from above at a small size. Enemies are armed guards and, from round 9, a guard dog.
+NOT = """1. Purpose: Misafir Geliyor! ("Guests Are Coming!") is an offline, single-player casual physics game. A guest is about to arrive and the player hides the mess in a cupboard, under the rug, under the sofa or out of the window. If the cupboard is overfilled, it bursts open and the items fall on the guest in a cartoon way. There is no blood and there are no weapons.
 
-2. How to use: no setup, account or login. On first start tap PLAY and a four-step training explains the controls: drag to walk, drag further to run, tap with a second finger to shoot, stand on the bomb to defuse. The language follows the device (12 languages) and can be changed with the flag button on the menu.
+2. How to use: no setup, account or login. Tap PLAY, pick level 1 and drag the items into the cupboard, then push its door shut and tap OPEN DOOR. When a guest reaches for the cupboard handle, tap OFFER TEA while the needle is on green. The language follows the device (12 languages) and can be changed with the flag button on the menu. The voices are in Turkish in every language, with translated subtitles.
 
-3. Friend code: the Copy button puts a short text with a round code and the player's time on the clipboard. The WhatsApp button copies the same text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile. The friend types or pastes the code and plays the same round.
+3. Sharing: after the Guest of the Day level, the share button copies a short result text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile.
 
-4. External services: none. The game itself makes no network requests (the WhatsApp and privacy policy buttons open an external link) and uses no third-party SDKs, analytics, ads or AI services. Progress is saved only on the device.
+4. External services: none. The game makes no network requests (the share and privacy buttons open an external link) and uses no third-party SDKs, analytics, ads or AI services at run time. Progress is saved only on the device.
 
-5. Advertising: none. In-App Purchase: none. The money in a run is earned by playing and has no real value.
+5. Advertising: none. In-App Purchase: none.
 
-6. Game code and drawings are our own. Fonts are under the SIL Open Font License; sound recordings and floor textures are public domain (CC0). The app works the same in all regions."""
+6. Game code and drawings are our own. The character voices are synthetic, not recordings of real people. Fonts are under the SIL Open Font License; sound effects are public domain (CC0). The app works the same in all regions."""
 
 
 def inceleme(a):
@@ -371,7 +371,18 @@ def gonder(a):
         dene("GÖNDER", lambda: patch("/v1/reviewSubmissions/%s" % sub["id"], "reviewSubmissions", sub["id"], {"submitted": True}))
 
 
+def kimlik():
+    """Bundle ID yoksa kaydeder (uygulama kaydından önce gerekir)."""
+    if any(b["attributes"]["identifier"] == BUNDLE for b in get("/v1/bundleIds?filter[identifier]=%s&limit=200" % BUNDLE)):
+        print("  bundle id kayıtlı")
+    else:
+        dene("bundle id", lambda: create("/v1/bundleIds", "bundleIds", {"identifier": BUNDLE, "name": "Misafir Geliyor", "platform": "IOS"}))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["kimlik"]:
+        kimlik()
+        sys.exit()
     A = app()
     for step in sys.argv[1:]:
         if step == "gonder-kesin":

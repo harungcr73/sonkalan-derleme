@@ -44,7 +44,7 @@ def setup():
     os.makedirs(OUT, exist_ok=True)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     csr = (x509.CertificateSigningRequestBuilder()
-           .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "SonKalan CI")]))
+           .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "MisafirGeliyor CI")]))
            .sign(key, hashes.SHA256()))
     csr_pem = csr.public_bytes(serialization.Encoding.PEM).decode()
 
@@ -63,7 +63,7 @@ def setup():
            .hmac_hash(hashes.SHA1())
            .build(password.encode()))
     with open(os.path.join(OUT, "dist.p12"), "wb") as f:
-        f.write(pkcs12.serialize_key_and_certificates(b"SonKalan CI", key, x, None, enc))
+        f.write(pkcs12.serialize_key_and_certificates(b"MisafirGeliyor CI", key, x, None, enc))
     with open(os.path.join(OUT, "p12pass"), "w") as f:
         f.write(password)
 

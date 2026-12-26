@@ -1,6 +1,6 @@
 name: iOS TestFlight
 
-# Godot'un çıkardığı Xcode projesi "ios-proje" sürümünde (release) şifreli zip olarak durur.
+# Godot'un çıkardığı Xcode projesi "misafir-proje" sürümünde (release) şifreli zip olarak durur.
 # Bu iş akışı onu indirir, derler, imzalar ve App Store Connect'e yükler.
 # Repo secret'ları: OYUN_PAROLA, APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
 on:
@@ -23,8 +23,8 @@ permissions:
   contents: read
 
 env:
-  APP: SonKalan
-  BUNDLE_ID: com.cyberwebstudio.sonkalan
+  APP: MisafirGeliyor
+  BUNDLE_ID: com.cyberwebstudio.misafirgeliyor
 
 jobs:
   ios:
@@ -49,11 +49,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OYUN_PAROLA: ${{ secrets.OYUN_PAROLA }}
         run: |
-          gh release download ios-proje -R "$GITHUB_REPOSITORY" -p "ios.zip.enc"
+          gh release download misafir-proje -R "$GITHUB_REPOSITORY" -p "ios.zip.enc"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in ios.zip.enc -out all.zip -pass env:OYUN_PAROLA
           mkdir -p build && unzip -q all.zip -d build
           ls build
           gem install xcodeproj
+          ruby .github/scripts/uygulama_adi.rb "build/$APP.xcodeproj"
 
       - name: Info.plist
         env:
@@ -74,7 +75,7 @@ jobs:
             sed -i '' "/^$k/d" build/$APP/*.lproj/InfoPlist.strings
           done
           plutil -lint "$P" build/$APP/*.lproj/InfoPlist.strings
-          ls build/$APP/Images.xcassets/AppIcon.appiconset
+          ls -d build/$APP/*.lproj; ls build/$APP/Images.xcassets/AppIcon.appiconset
 
       - name: İmzasız deneme derlemesi
         if: inputs.upload == 'false'
@@ -101,7 +102,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           OUT: ${{ runner.temp }}/sign
-          PROFILE_NAME: SonKalan CI ${{ github.run_id }}
+          PROFILE_NAME: MisafirGeliyor CI ${{ github.run_id }}
         run: |
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests
           python3 .github/scripts/asc_signing.py setup
