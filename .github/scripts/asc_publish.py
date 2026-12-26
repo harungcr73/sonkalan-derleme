@@ -101,6 +101,9 @@ def dene(ad, fn, *a):
 L = json.load(open("listing.json", encoding="utf-8"))  # dil -> ad, alt başlık, açıklama, anahtar kelimeler, tanıtım
 
 
+YEDEK = {"tr": "Misafir Geliyor: Sakla!", "es-ES": "Llega visita: ¡Escóndelo!", "pt-BR": "Chegou visita: Esconda tudo!", "fr-FR": "Voilà la visite : Cachez tout", "de-DE": "Besuch kommt: Versteck alles!", "ru": "Гости идут: Спрячь всё!", "ar-SA": "الضيوف قادمون: خبئ كل شيء", "hi": "मेहमान आ गए: सब छुपाओ", "id": "Tamu Datang: Sembunyikan!", "zh-Hans": "客人来啦：快藏起来", "ja": "お客さんが来る：かくせ！"}  # ad alınmışsa
+
+
 def app():
     a = get("/v1/apps?filter[bundleId]=%s" % BUNDLE)
     return a[0]
@@ -165,7 +168,7 @@ def metin(a):
         else:
             r = dene(loc + " bilgi", lambda: create("/v1/appInfoLocalizations", "appInfoLocalizations", dict(at, locale=loc), {"appInfo": rel("appInfos", i["id"])}))
             if r is None:
-                at["name"] = name.split(":")[0] + ": CyberWeb"
+                at["name"] = YEDEK[loc]
                 dene(loc + " bilgi (yedek ad)", lambda: create("/v1/appInfoLocalizations", "appInfoLocalizations", dict(at, locale=loc), {"appInfo": rel("appInfos", i["id"])}))
         vt = {"description": desc, "keywords": kw, "promotionalText": promo, "supportUrl": SUPPORT, "marketingUrl": SITE}
         if VERSION != "1.4.0" and loc in WN:
