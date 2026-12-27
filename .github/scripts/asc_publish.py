@@ -10,8 +10,21 @@ import glob, hashlib, json, os, sys, time, traceback
 import jwt, requests
 
 HOST = "https://api.appstoreconnect.apple.com"
-VERSION = "1.0.0"
-WN = {}  # ilk sürümde güncelleme notu olmaz
+VERSION = "1.0.1"
+WN = {
+    "tr": "Web sitesi ve destek adresleri yenilendi.",
+    "en-US": "Updated website and support links.",
+    "es-ES": "Enlaces del sitio web y de soporte actualizados.",
+    "pt-BR": "Links do site e do suporte atualizados.",
+    "fr-FR": "Liens du site web et de l’assistance mis à jour.",
+    "de-DE": "Links zu Website und Support aktualisiert.",
+    "ru": "Обновлены ссылки на сайт и поддержку.",
+    "ar-SA": "تم تحديث روابط الموقع والدعم.",
+    "hi": "वेबसाइट और सहायता के लिंक अपडेट किए गए।",
+    "id": "Tautan situs web dan dukungan diperbarui.",
+    "zh-Hans": "更新了网站和支持链接。",
+    "ja": "ウェブサイトとサポートのリンクを更新しました。",
+}
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
 SITE = "https://sonkalan.vercel.app/"
@@ -164,6 +177,15 @@ def adres(a):
                 dene(l["attributes"]["locale"] + " gizlilik", lambda: patch("/v1/appInfoLocalizations/%s" % l["id"], "appInfoLocalizations", l["id"], {"privacyPolicyUrl": URL}))
         for l in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"]):
             print("  ", l["attributes"]["locale"], l["attributes"].get("privacyPolicyUrl"))
+
+
+def surum(a):
+    """Yeni sürümü açar, yalnız güncelleme notlarını yazar; diğer metinler önceki sürümden gelir."""
+    v = version(a)
+    dene("sürüm", lambda: patch("/v1/appStoreVersions/%s" % v["id"], "appStoreVersions", v["id"], {"versionString": VERSION, "releaseType": "AFTER_APPROVAL"}))
+    for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
+        loc = l["attributes"]["locale"]
+        dene(loc + " not", lambda: patch("/v1/appStoreVersionLocalizations/%s" % l["id"], "appStoreVersionLocalizations", l["id"], {"whatsNew": WN[loc]}))
 
 
 def metin(a):

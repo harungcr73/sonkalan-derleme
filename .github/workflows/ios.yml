@@ -10,6 +10,10 @@ on:
         description: "CFBundleVersion (her yüklemede artmalı)"
         required: true
         default: "1"
+      surum:
+        description: "CFBundleShortVersionString"
+        required: true
+        default: "1.0.1"
       upload:
         description: "App Store Connect'e yükle (false = yalnız imzasız derleme denemesi)"
         required: false
@@ -58,10 +62,13 @@ jobs:
       - name: Info.plist
         env:
           BUILD: ${{ inputs.build_number }}
+          SURUM: ${{ inputs.surum }}
         run: |
           P="build/$APP/$APP-Info.plist"
           PB=/usr/libexec/PlistBuddy
           $PB -c "Set :CFBundleVersion $BUILD" "$P"
+          $PB -c "Set :CFBundleShortVersionString $SURUM" "$P"
+          $PB -c "Print :CFBundleShortVersionString" "$P"
           $PB -c "Set :ITSAppUsesNonExemptEncryption false" "$P" || $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" "$P"
           # App Store sayfasında 12 dilin görünmesi için
           $PB -c "Delete :CFBundleLocalizations" "$P" 2>/dev/null || true
