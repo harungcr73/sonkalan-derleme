@@ -14,9 +14,9 @@ VERSION = "1.0.0"
 WN = {}  # ilk sürümde güncelleme notu olmaz
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
-SITE = "https://harungcr73.github.io/sonkalan-privacy/"
-URL = SITE  # gizlilik
-SUPPORT = SITE
+SITE = "https://sonkalan.vercel.app/"
+URL = SITE + "gizlilik/"  # gizlilik
+SUPPORT = SITE + "destek/"
 _tok = [0, ""]
 
 
@@ -144,6 +144,26 @@ def durum(a):
         print("URUN", p["id"], p["attributes"]["productId"], p["attributes"]["state"])
     for s in get("/v1/reviewSubmissions?filter[app]=%s&filter[platform]=IOS" % a["id"]):
         print("GONDERIM", s["id"], s["attributes"])
+
+
+def adres(a):
+    """Yalnız web adresleri. Yeni sürüm açmaz, incelemedekine dokunmaz."""
+    for v in get("/v1/apps/%s/appStoreVersions?filter[platform]=IOS&limit=10" % a["id"]):
+        s = v["attributes"].get("appVersionState") or v["attributes"].get("appStoreState")
+        print("SURUM", v["attributes"]["versionString"], s)
+        for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
+            if s in EDIT:
+                dene(l["attributes"]["locale"] + " adres", lambda: patch("/v1/appStoreVersionLocalizations/%s" % l["id"], "appStoreVersionLocalizations", l["id"], {"supportUrl": SUPPORT, "marketingUrl": SITE}))
+        for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
+            print("  ", l["attributes"]["locale"], l["attributes"].get("marketingUrl"), l["attributes"].get("supportUrl"))
+    for i in get("/v1/apps/%s/appInfos" % a["id"]):
+        s = i["attributes"].get("state") or i["attributes"].get("appStoreState")
+        print("BILGI", s)
+        for l in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"]):
+            if s in EDIT:
+                dene(l["attributes"]["locale"] + " gizlilik", lambda: patch("/v1/appInfoLocalizations/%s" % l["id"], "appInfoLocalizations", l["id"], {"privacyPolicyUrl": URL}))
+        for l in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"]):
+            print("  ", l["attributes"]["locale"], l["attributes"].get("privacyPolicyUrl"))
 
 
 def metin(a):
