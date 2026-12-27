@@ -10,20 +10,20 @@ import glob, hashlib, json, os, sys, time, traceback
 import jwt, requests
 
 HOST = "https://api.appstoreconnect.apple.com"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 WN = {
-    "tr": "Web sitesi ve destek adresleri yenilendi.",
-    "en-US": "Updated website and support links.",
-    "es-ES": "Enlaces del sitio web y de soporte actualizados.",
-    "pt-BR": "Links do site e do suporte atualizados.",
-    "fr-FR": "Liens du site web et de l’assistance mis à jour.",
-    "de-DE": "Links zu Website und Support aktualisiert.",
-    "ru": "Обновлены ссылки на сайт и поддержку.",
-    "ar-SA": "تم تحديث روابط الموقع والدعم.",
-    "hi": "वेबसाइट और सहायता के लिंक अपडेट किए गए।",
-    "id": "Tautan situs web dan dukungan diperbarui.",
-    "zh-Hans": "更新了网站和支持链接。",
-    "ja": "ウェブサイトとサポートのリンクを更新しました。",
+    "tr": "Yeni: Öldüğün turdan devam et ya da tur paranı ikiye katla. İkisi de isteğe bağlı kısa bir reklamla. Turların arasında ara sıra reklam çıkar.",
+    "en-US": "New: continue from the round where you died, or double your round money. Both are optional and use a short ad. An ad may also appear between rounds now and then.",
+    "es-ES": "Novedad: sigue desde la ronda en la que moriste o duplica el dinero de la ronda. Ambas opciones son voluntarias y usan un anuncio corto. A veces puede salir un anuncio entre rondas.",
+    "pt-BR": "Novidade: continue da rodada em que você morreu ou dobre o dinheiro da rodada. As duas opções são voluntárias e usam um anúncio curto. Às vezes pode aparecer um anúncio entre as rodadas.",
+    "fr-FR": "Nouveau : reprends à la manche où tu es mort ou double l’argent de la manche. Les deux sont facultatifs, avec une courte pub. Une pub peut parfois apparaître entre les manches.",
+    "de-DE": "Neu: Mach in der Runde weiter, in der du gestorben bist, oder verdopple dein Rundengeld. Beides ist freiwillig und zeigt eine kurze Werbung. Zwischen den Runden kann gelegentlich Werbung erscheinen.",
+    "ru": "Новое: продолжайте с раунда, в котором погибли, или удвойте деньги за раунд. И то и другое по желанию, за короткую рекламу. Иногда реклама появляется между раундами.",
+    "ar-SA": "جديد: أكمل من الجولة التي مت فيها أو ضاعف مال الجولة. كلاهما اختياري مقابل إعلان قصير. قد يظهر إعلان أحيانًا بين الجولات.",
+    "hi": "नया: जिस राउंड में मरे वहीं से जारी रखें या राउंड का पैसा दोगुना करें। दोनों वैकल्पिक हैं और एक छोटे विज्ञापन के साथ मिलते हैं। राउंड के बीच कभी-कभी विज्ञापन आ सकता है।",
+    "id": "Baru: lanjutkan dari ronde tempat kamu mati atau gandakan uang ronde. Keduanya opsional dengan iklan singkat. Iklan kadang muncul di antara ronde.",
+    "zh-Hans": "新增：可从阵亡的回合继续，或将本回合奖金翻倍。两者均为自愿，需观看一段短广告。回合之间偶尔会出现广告。",
+    "ja": "新機能：倒れたラウンドから続ける、またはラウンドの賞金を2倍にできます。どちらも任意で、短い広告を見て利用します。ラウンドの合間に広告が表示されることがあります。",
 }
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
@@ -230,7 +230,7 @@ def yas(a):
         "horrorOrFearThemes": "INFREQUENT_OR_MILD", "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE",
         "sexualContentOrNudity": "NONE", "sexualContentGraphicAndNudity": "NONE", "alcoholTobaccoOrDrugUseOrReferences": "NONE", "medicalOrTreatmentInformation": "NONE",
         "gamblingSimulated": "NONE", "contests": "NONE", "gambling": False, "unrestrictedWebAccess": False, "lootBox": False, "messagingAndChat": False,
-        "userGeneratedContent": False, "advertising": False, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
+        "userGeneratedContent": False, "advertising": True, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
     }
     at = {k: v for k, v in want.items() if k in cur}
     for _ in range(6):
@@ -322,15 +322,15 @@ def video(a):
            (("onizleme_%s.mp4", "IPHONE_67"),), {"mimeType": "video/mp4", "previewFrameTimeCode": "00:00:01:15"})
 
 
-NOT = """1. Purpose: Son Kalan ("last one standing") is an offline, single-player top-down stealth shooter. The player is the last soldier of a squad and must reach and defuse a bomb while up to five computer-controlled enemies guard the building. The core idea is sound: footsteps show as rings, and each beep of the bomb covers the player's own noise. There is shooting and some blood, drawn from above at a small size. Enemies are armed guards and, from round 9, a guard dog.
+NOT = """1. Purpose: Son Kalan ("last one standing") is a single-player top-down stealth shooter. The player is the last soldier of a squad and must reach and defuse a bomb while up to five computer-controlled enemies guard the building. The core idea is sound: footsteps show as rings, and each beep of the bomb covers the player's own noise. There is shooting and some blood, drawn from above at a small size. Enemies are armed guards and, from round 9, a guard dog.
 
 2. How to use: no setup, account or login. On first start tap PLAY and a four-step training explains the controls: drag to walk, drag further to run, tap with a second finger to shoot, stand on the bomb to defuse. The language follows the device (12 languages) and can be changed with the flag button on the menu.
 
 3. Friend code: the Copy button puts a short text with a round code and the player's time on the clipboard. The WhatsApp button copies the same text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile. The friend types or pastes the code and plays the same round.
 
-4. External services: none. The game itself makes no network requests (the WhatsApp and privacy policy buttons open an external link) and uses no third-party SDKs, analytics, ads or AI services. Progress is saved only on the device.
+4. External services: from version 1.1.0 the game shows ads with Google AdMob (Google Mobile Ads SDK). Google's User Messaging Platform shows the consent form where it is required (EEA, UK, Switzerland), and the choice can be changed later in Settings. The app does not request App Tracking Transparency and does not access the IDFA. There are no analytics, accounts, payment providers or AI services. Progress is saved only on the device, and the game can be played without a connection.
 
-5. Advertising: none. In-App Purchase: none. The money in a run is earned by playing and has no real value.
+5. Advertising: two optional rewarded ads and an occasional interstitial. After dying in round 2 or later, "Watch ad: continue round" restarts that round once per run. After winning a round, "Watch ad: +$" doubles the money of that round. A full-screen ad can appear only between rounds, at most once every 3 finished rounds and at least 2 minutes apart, never in the first 2 rounds, the training, the daily round or a friend's round. If no ad is available, the buttons are hidden and the game continues normally. In-App Purchase: none. The money in a run is earned by playing and has no real value.
 
 6. Game code and drawings are our own. Fonts are under the SIL Open Font License; sound recordings and floor textures are public domain (CC0). The app works the same in all regions."""
 

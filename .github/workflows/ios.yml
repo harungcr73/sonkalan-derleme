@@ -13,7 +13,7 @@ on:
       surum:
         description: "CFBundleShortVersionString"
         required: true
-        default: "1.0.1"
+        default: "1.1.0"
       upload:
         description: "App Store Connect'e yükle (false = yalnız imzasız derleme denemesi)"
         required: false
@@ -132,7 +132,15 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project "build/$APP.xcodeproj" -scheme "$APP" -configuration Release -destination "generic/platform=iOS" \
-            -archivePath "$RUNNER_TEMP/$APP.xcarchive" archive 2>&1 | sed -E 's/(iPhone|Apple) Distribution: .*/\1 Distribution: ***/' | tail -40
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" archive 2>&1 | sed -E 's/(iPhone|Apple) Distribution: .*/\1 Distribution: ***/' | tee build.log | tail -40
+
+      - name: AdMob denetimi
+        run: |
+          grep -q AD0000000000000000000001 "build/$APP.xcodeproj/project.pbxproj" || { echo "admob_spm Xcode projesine bağlanmamış (tools/admob_ios_patch.gd)"; exit 1; }
+          n=$(grep -c "GoogleMobileAds" build.log || true); echo "GoogleMobileAds satırı: $n"
+          [ "$n" -gt 0 ] || { echo "GoogleMobileAds derlemeye girmemiş"; exit 1; }
+          id=$(/usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" "build/$APP/$APP-Info.plist"); echo "AdMob uygulaması: $id"
+          case "$id" in ca-app-pub-6306789006797492~*) ;; *) echo "yanlış AdMob kimliği"; exit 1;; esac
 
       - name: Gizlilik bildirimlerini denetle
         if: inputs.upload != 'false'
