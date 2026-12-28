@@ -10,7 +10,7 @@ abort "InfoPlist.strings grubu yok" unless grup
 JSON.parse(File.read("listing.json", encoding: "utf-8")).each do |dil, m|
   kod = { "pt-BR" => "pt-BR", "zh-Hans" => "zh-Hans" }.fetch(dil, dil.split("-")[0])
   Dir.mkdir("#{hedef}/#{kod}.lproj") unless Dir.exist?("#{hedef}/#{kod}.lproj")
-  File.write("#{hedef}/#{kod}.lproj/InfoPlist.strings", "\"CFBundleDisplayName\" = \"#{m[0].include?(":") ? m[0].split(":")[0] + "!" : m[0]}\";\n")
+  File.write("#{hedef}/#{kod}.lproj/InfoPlist.strings", "\"CFBundleDisplayName\" = \"#{(m[0] =~ /[:：]/ ? m[0].split(/[:：]/)[0].strip + "!" : m[0][/\A.*?[!！]/] || m[0])}\";\n")
   unless grup.children.any? { |c| c.path == "#{kod}.lproj/InfoPlist.strings" }
     r = grup.new_reference("#{kod}.lproj/InfoPlist.strings")
     r.name = kod

@@ -1,8 +1,8 @@
 name: iOS TestFlight
 
-# Godot'un çıkardığı Xcode projesi "misafir-proje" sürümünde (release) şifreli zip olarak durur.
+# Godot'un çıkardığı Xcode projesi "dev-proje" sürümünde (release) şifreli zip olarak durur.
 # Bu iş akışı onu indirir, derler, imzalar ve App Store Connect'e yükler.
-# Repo secret'ları: OYUN_PAROLA, APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
+# Repo secret'ları: OYUN_PAROLA_DEV, APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
 on:
   workflow_dispatch:
     inputs:
@@ -23,8 +23,8 @@ permissions:
   contents: read
 
 env:
-  APP: MisafirGeliyor
-  BUNDLE_ID: com.cyberwebstudio.misafirgeliyor
+  APP: DevUyanmasin
+  BUNDLE_ID: com.cyberwebstudio.devuyanmasin
 
 jobs:
   ios:
@@ -47,9 +47,9 @@ jobs:
       - name: Xcode projesini indir
         env:
           GH_TOKEN: ${{ github.token }}
-          OYUN_PAROLA: ${{ secrets.OYUN_PAROLA }}
+          OYUN_PAROLA: ${{ secrets.OYUN_PAROLA_DEV }}
         run: |
-          gh release download misafir-proje -R "$GITHUB_REPOSITORY" -p "ios.zip.enc"
+          gh release download dev-proje -R "$GITHUB_REPOSITORY" -p "ios.zip.enc"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in ios.zip.enc -out all.zip -pass env:OYUN_PAROLA
           mkdir -p build && unzip -q all.zip -d build
           ls build
@@ -102,7 +102,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           OUT: ${{ runner.temp }}/sign
-          PROFILE_NAME: MisafirGeliyor CI ${{ github.run_id }}
+          PROFILE_NAME: DevUyanmasin CI ${{ github.run_id }}
         run: |
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests
           python3 .github/scripts/asc_signing.py setup

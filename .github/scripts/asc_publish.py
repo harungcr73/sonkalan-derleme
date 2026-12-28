@@ -14,9 +14,9 @@ VERSION = "1.0.0"
 WN = {}  # ilk sürümde güncelleme notu olmaz
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
-SITE = "https://misafirgeliyor.vercel.app/"
-URL = SITE + "gizlilik/"  # gizlilik
-SUPPORT = SITE + "destek/"
+SITE = "https://harungcr73.github.io/devuyanmasin-privacy/"
+URL = SITE  # gizlilik
+SUPPORT = "https://github.com/harungcr73/devuyanmasin-privacy/issues"
 _tok = [0, ""]
 
 
@@ -101,7 +101,7 @@ def dene(ad, fn, *a):
 L = json.load(open("listing.json", encoding="utf-8"))  # dil -> ad, alt başlık, açıklama, anahtar kelimeler, tanıtım
 
 
-YEDEK = {"tr": "Misafir Geliyor: Sakla!", "es-ES": "Llega visita: ¡Escóndelo!", "pt-BR": "Chegou visita: Esconda tudo!", "fr-FR": "Voilà la visite : Cachez tout", "de-DE": "Besuch kommt: Versteck alles!", "ru": "Гости идут: Спрячь всё!", "ar-SA": "الضيوف قادمون: خبئ كل شيء", "hi": "मेहमान आ गए: सब छुपाओ", "id": "Tamu Datang: Sembunyikan!", "zh-Hans": "客人来啦：快藏起来", "ja": "お客さんが来る：かくせ！"}  # ad alınmışsa
+YEDEK = {'tr': 'Dev Uyanmasın: Dev Köyü', 'en-US': "Don't Wake the Giant: Build", 'es-ES': '¡No despiertes al gigante!', 'pt-BR': 'Não Acorde o Gigante: Aldeia', 'fr-FR': 'Le géant dort : Village', 'de-DE': 'Weck den Riesen nicht: Bau', 'ru': 'Не буди великана: построй', 'ar-SA': 'لا توقظ العملاق: قريتي', 'hi': 'दानव को मत जगाओ: मेरा गाँव', 'id': 'Jangan Bangunkan Raksasa: Kota', 'zh-Hans': '别吵醒巨人：我的村庄', 'ja': '巨人を起こすな！ぼくの村'}  # ad alınmışsa
 
 
 def app():
@@ -156,7 +156,7 @@ def adres(a):
         print("SURUM", v["attributes"]["versionString"], s)
         for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
             if s in EDIT:
-                dene(l["attributes"]["locale"] + " adres", lambda: patch("/v1/appStoreVersionLocalizations/%s" % l["id"], "appStoreVersionLocalizations", l["id"], {"supportUrl": SUPPORT, "marketingUrl": SITE}))
+                dene(l["attributes"]["locale"] + " adres", lambda: patch("/v1/appStoreVersionLocalizations/%s" % l["id"], "appStoreVersionLocalizations", l["id"], {"supportUrl": SUPPORT}))
         for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
             print("  ", l["attributes"]["locale"], l["attributes"].get("marketingUrl"), l["attributes"].get("supportUrl"))
     for i in get("/v1/apps/%s/appInfos" % a["id"]):
@@ -176,8 +176,8 @@ def metin(a):
     dene("içerik hakları", lambda: patch("/v1/apps/%s" % a["id"], "apps", a["id"], {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}))
     i = info(a)
     dene("kategori", lambda: patch("/v1/appInfos/%s" % i["id"], "appInfos", i["id"], None, {
-        "primaryCategory": rel("appCategories", "GAMES"), "primarySubcategoryOne": rel("appCategories", "GAMES_CASUAL"),
-        "primarySubcategoryTwo": rel("appCategories", "GAMES_PUZZLE")}))
+        "primaryCategory": rel("appCategories", "GAMES"), "primarySubcategoryOne": rel("appCategories", "GAMES_STRATEGY"),
+        "primarySubcategoryTwo": rel("appCategories", "GAMES_CASUAL")}))
     il = {x["attributes"]["locale"]: x["id"] for x in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"])}
     vl = {x["attributes"]["locale"]: x["id"] for x in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"])}
     for loc, (name, sub, desc, kw, promo) in L.items():
@@ -190,7 +190,7 @@ def metin(a):
             if r is None:
                 at["name"] = YEDEK[loc]
                 dene(loc + " bilgi (yedek ad)", lambda: create("/v1/appInfoLocalizations", "appInfoLocalizations", dict(at, locale=loc), {"appInfo": rel("appInfos", i["id"])}))
-        vt = {"description": desc, "keywords": kw, "promotionalText": promo, "supportUrl": SUPPORT, "marketingUrl": SITE}
+        vt = {"description": desc, "keywords": kw, "promotionalText": promo, "supportUrl": SUPPORT}
         if VERSION != "1.4.0" and loc in WN:
             vt["whatsNew"] = WN[loc]
         if not vl.get(loc):
@@ -303,17 +303,17 @@ def video(a):
            (("onizleme_%s.mp4", "IPHONE_67"),), {"mimeType": "video/mp4", "previewFrameTimeCode": "00:00:01:15"})
 
 
-NOT = """1. Purpose: Misafir Geliyor! ("Guests Are Coming!") is an offline, single-player casual physics game. A guest is about to arrive and the player hides the mess in a cupboard, under the rug, under the sofa or out of the window. If the cupboard is overfilled, it bursts open and the items fall on the guest in a cartoon way. There is no blood and there are no weapons.
+NOT = """1. Purpose: Dev Uyanmasın! ("Don't Wake the Giant!") is a single-player casual strategy game. The player builds a small village on the belly of a sleeping giant, earns gold and keeps the giant asleep until morning. The style is a cartoon: the giant may swallow a building or shake the village. No one is hurt, there is no blood and there are no weapons.
 
-2. How to use: no setup, account or login. Tap PLAY, pick level 1 and drag the items into the cupboard, then push its door shut and tap OPEN DOOR. When a guest reaches for the cupboard handle, tap OFFER TEA while the needle is on green. The language follows the device (12 languages) and can be changed with the flag button on the menu. The voices are in Turkish in every language, with translated subtitles.
+2. How to use: no setup, account or login. Tap PLAY and start night 1; a short tutorial shows what to do. Place buildings from the cards at the bottom, rub the red itchy spots, pop smoke before it reaches the nose and shoo the fly. A night takes about two minutes. The language follows the device (12 languages) and can be changed on the menu. The giants speak Turkish in every language; all on-screen text is translated.
 
-3. Sharing: after the Guest of the Day level, the share button copies a short result text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile.
+3. Sharing: after a Daily Giant night, the share button copies a short score text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile.
 
-4. External services: none. The game makes no network requests (the share and privacy buttons open an external link) and uses no third-party SDKs, analytics, ads or AI services at run time. Progress is saved only on the device.
+4. External services: none. The game makes no network requests (the share button opens an external link) and uses no third-party SDKs, analytics, ads or AI services at run time. Progress is saved only on the device.
 
-5. Advertising: none. In-App Purchase: none.
+5. Advertising: none. In-App Purchase: none. Gold is earned by playing and cannot be bought.
 
-6. Game code and drawings are our own. The character voices are synthetic, not recordings of real people. Fonts are under the SIL Open Font License; sound effects are public domain (CC0). The app works the same in all regions."""
+6. Game code and drawings are our own. The giants' voices are synthetic, not recordings of real people. Fonts are under the SIL Open Font License; recorded sound effects are public domain (CC0). The app works the same in all regions."""
 
 
 def inceleme(a):
@@ -399,7 +399,7 @@ def kimlik():
     if any(b["attributes"]["identifier"] == BUNDLE for b in get("/v1/bundleIds?filter[identifier]=%s&limit=200" % BUNDLE)):
         print("  bundle id kayıtlı")
     else:
-        dene("bundle id", lambda: create("/v1/bundleIds", "bundleIds", {"identifier": BUNDLE, "name": "Misafir Geliyor", "platform": "IOS"}))
+        dene("bundle id", lambda: create("/v1/bundleIds", "bundleIds", {"identifier": BUNDLE, "name": "Dev Uyanmasin", "platform": "IOS"}))
 
 
 if __name__ == "__main__":
