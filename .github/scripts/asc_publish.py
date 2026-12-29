@@ -10,8 +10,21 @@ import glob, hashlib, json, os, sys, time, traceback
 import jwt, requests
 
 HOST = "https://api.appstoreconnect.apple.com"
-VERSION = "1.0.0"
-WN = {}  # ilk sürümde güncelleme notu olmaz
+VERSION = "1.1.0"
+WN = {
+    "tr": "Süren mi yetmedi? İstersen reklam izle, +10 saniyeyle yeniden dene. Sonsuz modda bir can daha kazan. Oyun artık arada reklam gösteriyor, internetsiz de oynanıyor.",
+    "en-US": "Ran out of time? Watch an ad if you like and retry with +10 seconds, or get one more life in Endless mode. The game now shows occasional ads and still plays offline.",
+    "es-ES": "¿Te faltó tiempo? Si quieres, mira un anuncio y repite con +10 segundos, o gana una vida más en el modo sin fin. Ahora hay anuncios ocasionales y se sigue jugando sin conexión.",
+    "pt-BR": "Faltou tempo? Se quiser, veja um anúncio e tente de novo com +10 segundos, ou ganhe mais uma vida no modo infinito. O jogo agora mostra anúncios ocasionais e ainda funciona offline.",
+    "fr-FR": "Pas assez de temps ? Regardez une pub si vous voulez et réessayez avec +10 secondes, ou gagnez une vie en mode sans fin. Le jeu affiche désormais quelques pubs et reste jouable hors ligne.",
+    "de-DE": "Zeit zu knapp? Sieh dir auf Wunsch Werbung an und versuch es mit +10 Sekunden erneut, oder hol dir im Endlosmodus ein Leben. Das Spiel zeigt jetzt gelegentlich Werbung und läuft weiter offline.",
+    "ru": "Не хватило времени? По желанию посмотрите рекламу и попробуйте снова с +10 секундами или получите ещё одну жизнь в бесконечном режиме. Теперь в игре иногда бывает реклама, играть можно и без интернета.",
+    "ar-SA": "لم يكفك الوقت؟ شاهد إعلانًا إن أردت وأعد المحاولة مع 10 ثوانٍ إضافية، أو احصل على روح أخرى في الوضع اللانهائي. تعرض اللعبة الآن إعلانات من حين لآخر وتعمل دون إنترنت.",
+    "hi": "समय कम पड़ गया? चाहें तो विज्ञापन देखें और +10 सेकंड के साथ फिर कोशिश करें, या अंतहीन मोड में एक और जान पाएँ। गेम में अब कभी-कभी विज्ञापन आते हैं और यह ऑफ़लाइन भी चलता है।",
+    "id": "Kehabisan waktu? Kalau mau, tonton iklan dan coba lagi dengan +10 detik, atau dapatkan satu nyawa lagi di mode tanpa akhir. Kini ada iklan sesekali dan tetap bisa dimainkan offline.",
+    "zh-Hans": "时间不够？可以选择看广告，多10秒再试一次，或在无尽模式中多得一条命。游戏现在会偶尔显示广告，仍可离线游玩。",
+    "ja": "時間が足りない？広告を見ると+10秒で再挑戦、エンドレスではライフを1つ追加できます。ときどき広告が表示されるようになりました。オフラインでも遊べます。"
+}
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
 SITE = "https://misafirgeliyor.vercel.app/"
@@ -211,7 +224,7 @@ def yas(a):
         "horrorOrFearThemes": "NONE", "gunsOrOtherWeapons": "NONE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE",
         "sexualContentOrNudity": "NONE", "sexualContentGraphicAndNudity": "NONE", "alcoholTobaccoOrDrugUseOrReferences": "NONE", "medicalOrTreatmentInformation": "NONE",
         "gamblingSimulated": "NONE", "contests": "NONE", "gambling": False, "unrestrictedWebAccess": False, "lootBox": False, "messagingAndChat": False,
-        "userGeneratedContent": False, "advertising": False, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
+        "userGeneratedContent": False, "advertising": True, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
     }
     at = {k: v for k, v in want.items() if k in cur}
     for _ in range(6):
@@ -303,15 +316,15 @@ def video(a):
            (("onizleme_%s.mp4", "IPHONE_67"),), {"mimeType": "video/mp4", "previewFrameTimeCode": "00:00:01:15"})
 
 
-NOT = """1. Purpose: Misafir Geliyor! ("Guests Are Coming!") is an offline, single-player casual physics game. A guest is about to arrive and the player hides the mess in a cupboard, under the rug, under the sofa or out of the window. If the cupboard is overfilled, it bursts open and the items fall on the guest in a cartoon way. There is no blood and there are no weapons.
+NOT = """1. Purpose: Misafir Geliyor! ("Guests Are Coming!") is a single-player casual physics game. A guest is about to arrive and the player hides the mess in a cupboard, under the rug, under the sofa or out of the window. If the cupboard is overfilled, it bursts open and the items fall on the guest in a cartoon way. There is no blood and there are no weapons.
 
 2. How to use: no setup, account or login. Tap PLAY, pick level 1 and drag the items into the cupboard, then push its door shut and tap OPEN DOOR. When a guest reaches for the cupboard handle, tap OFFER TEA while the needle is on green. The language follows the device (12 languages) and can be changed with the flag button on the menu. The voices are in Turkish in every language, with translated subtitles.
 
 3. Sharing: after the Guest of the Day level, the share button copies a short result text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile.
 
-4. External services: none. The game makes no network requests (the share and privacy buttons open an external link) and uses no third-party SDKs, analytics, ads or AI services at run time. Progress is saved only on the device.
+4. External services: Google AdMob (Google Mobile Ads SDK) shows ads, and Google's User Messaging Platform shows the consent form where required (EEA/UK/CH). The app does not request App Tracking Transparency and does not access the IDFA. There are no analytics or AI services at run time. Progress is saved only on the device.
 
-5. Advertising: none. In-App Purchase: none.
+5. Advertising: an interstitial ad after every 3rd level win (not in the first 3 levels, at least 2 minutes apart) and an optional rewarded ad: WATCH AD: +10 SEC after a failed level, WATCH AD: +1 LIFE after Endless Guests ends. In-App Purchase: none.
 
 6. Game code and drawings are our own. The character voices are synthetic, not recordings of real people. Fonts are under the SIL Open Font License; sound effects are public domain (CC0). The app works the same in all regions."""
 

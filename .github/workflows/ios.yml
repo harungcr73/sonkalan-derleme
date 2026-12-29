@@ -126,7 +126,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project "build/$APP.xcodeproj" -scheme "$APP" -configuration Release -destination "generic/platform=iOS" \
-            -archivePath "$RUNNER_TEMP/$APP.xcarchive" archive 2>&1 | sed -E 's/(iPhone|Apple) Distribution: .*/\1 Distribution: ***/' | tail -40
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" archive 2>&1 | tee build.log | sed -E 's/(iPhone|Apple) Distribution: .*/\1 Distribution: ***/' | tail -40
 
       - name: Gizlilik bildirimlerini denetle
         if: inputs.upload != 'false'
@@ -141,6 +141,17 @@ jobs:
           sys.exit(1 if (t is True and not dom) or (dom and t is not True) else 0)' || { echo "GEÇERSİZ $f"; bad=1; }
           done < <(find "$A" -name "*.xcprivacy")
           exit $bad
+
+      - name: AdMob denetimi
+        if: always()
+        run: |
+          [ -d build/admob_spm ] || { echo "AdMob yok (admob_spm klasörü yok)"; exit 0; }
+          grep -q AD0000000000000000000001 "build/$APP.xcodeproj/project.pbxproj" || { echo "admob_spm Xcode projesine bağlanmamış: tools/admob_ios_patch.gd çalıştır"; exit 1; }
+          grep -E "Resolved source packages|swift-package-manager-google" build.log | sort -u | head -5
+          n=$(grep -c "GoogleMobileAds" build.log 2>/dev/null || echo 0); echo "GoogleMobileAds satırı: $n"
+          [ "$n" -gt 0 ] || { echo "GoogleMobileAds derlemeye girmemiş"; exit 1; }
+          A=$(find "$RUNNER_TEMP" ~/Library/Developer/Xcode/DerivedData -maxdepth 8 -type d \( -path "*Release-iphoneos/$APP.app" -o -path "*Applications/$APP.app" \) 2>/dev/null | head -1)
+          [ -n "$A" ] && { /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" "$A/Info.plist"; nm "$A/$APP" 2>/dev/null | grep -c "GADMobileAds" ; } || true
 
       - name: App Store Connect'e yükle
         if: inputs.upload != 'false'
