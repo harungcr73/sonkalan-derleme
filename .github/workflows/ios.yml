@@ -2,7 +2,7 @@ name: iOS TestFlight
 
 # Godot'un çıkardığı Xcode projesi "misafir-proje" sürümünde (release) şifreli zip olarak durur.
 # Bu iş akışı onu indirir, derler, imzalar ve App Store Connect'e yükler.
-# Repo secret'ları: OYUN_PAROLA, APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
+# Repo secret'ları: OYUN_PAROLA_MISAFIR, APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
 on:
   workflow_dispatch:
     inputs:
@@ -47,10 +47,10 @@ jobs:
       - name: Xcode projesini indir
         env:
           GH_TOKEN: ${{ github.token }}
-          OYUN_PAROLA: ${{ secrets.OYUN_PAROLA }}
+          OYUN_PAROLA: ${{ secrets.OYUN_PAROLA_MISAFIR }}
         run: |
-          gh release download misafir-proje -R "$GITHUB_REPOSITORY" -p "ios.zip.enc"
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in ios.zip.enc -out all.zip -pass env:OYUN_PAROLA
+          gh release download misafir-proje -R "$GITHUB_REPOSITORY" -p "ios_1.1.0.zip.enc"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in ios_1.1.0.zip.enc -out all.zip -pass env:OYUN_PAROLA
           mkdir -p build && unzip -q all.zip -d build
           ls build
           gem install xcodeproj

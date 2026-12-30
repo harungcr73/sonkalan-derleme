@@ -12,18 +12,18 @@ import jwt, requests
 HOST = "https://api.appstoreconnect.apple.com"
 VERSION = "1.1.0"
 WN = {
-    "tr": "Süren mi yetmedi? İstersen reklam izle, +10 saniyeyle yeniden dene. Sonsuz modda bir can daha kazan. Oyun artık arada reklam gösteriyor, internetsiz de oynanıyor.",
-    "en-US": "Ran out of time? Watch an ad if you like and retry with +10 seconds, or get one more life in Endless mode. The game now shows occasional ads and still plays offline.",
-    "es-ES": "¿Te faltó tiempo? Si quieres, mira un anuncio y repite con +10 segundos, o gana una vida más en el modo sin fin. Ahora hay anuncios ocasionales y se sigue jugando sin conexión.",
-    "pt-BR": "Faltou tempo? Se quiser, veja um anúncio e tente de novo com +10 segundos, ou ganhe mais uma vida no modo infinito. O jogo agora mostra anúncios ocasionais e ainda funciona offline.",
-    "fr-FR": "Pas assez de temps ? Regardez une pub si vous voulez et réessayez avec +10 secondes, ou gagnez une vie en mode sans fin. Le jeu affiche désormais quelques pubs et reste jouable hors ligne.",
-    "de-DE": "Zeit zu knapp? Sieh dir auf Wunsch Werbung an und versuch es mit +10 Sekunden erneut, oder hol dir im Endlosmodus ein Leben. Das Spiel zeigt jetzt gelegentlich Werbung und läuft weiter offline.",
-    "ru": "Не хватило времени? По желанию посмотрите рекламу и попробуйте снова с +10 секундами или получите ещё одну жизнь в бесконечном режиме. Теперь в игре иногда бывает реклама, играть можно и без интернета.",
-    "ar-SA": "لم يكفك الوقت؟ شاهد إعلانًا إن أردت وأعد المحاولة مع 10 ثوانٍ إضافية، أو احصل على روح أخرى في الوضع اللانهائي. تعرض اللعبة الآن إعلانات من حين لآخر وتعمل دون إنترنت.",
-    "hi": "समय कम पड़ गया? चाहें तो विज्ञापन देखें और +10 सेकंड के साथ फिर कोशिश करें, या अंतहीन मोड में एक और जान पाएँ। गेम में अब कभी-कभी विज्ञापन आते हैं और यह ऑफ़लाइन भी चलता है।",
-    "id": "Kehabisan waktu? Kalau mau, tonton iklan dan coba lagi dengan +10 detik, atau dapatkan satu nyawa lagi di mode tanpa akhir. Kini ada iklan sesekali dan tetap bisa dimainkan offline.",
-    "zh-Hans": "时间不够？可以选择看广告，多10秒再试一次，或在无尽模式中多得一条命。游戏现在会偶尔显示广告，仍可离线游玩。",
-    "ja": "時間が足りない？広告を見ると+10秒で再挑戦、エンドレスではライフを1つ追加できます。ときどき広告が表示されるようになりました。オフラインでも遊べます。"
+    "tr": "Süren mi yetmedi? İstersen reklam izle, +10 saniyeyle yeniden dene. Sonsuz modda bir can daha kazan. Oyun artık arada reklam gösteriyor.",
+    "en-US": "Ran out of time? Watch an ad if you like and retry with +10 seconds, or get one more life in Endless mode. The game now shows occasional ads.",
+    "es-ES": "¿Te faltó tiempo? Si quieres, mira un anuncio y repite con +10 segundos, o gana una vida más en el modo sin fin. Ahora hay anuncios ocasionales.",
+    "pt-BR": "Faltou tempo? Se quiser, veja um anúncio e tente de novo com +10 segundos, ou ganhe mais uma vida no modo infinito. O jogo agora mostra anúncios ocasionais.",
+    "fr-FR": "Pas assez de temps ? Regardez une pub si vous voulez et réessayez avec +10 secondes, ou gagnez une vie en mode sans fin. Le jeu affiche désormais quelques pubs.",
+    "de-DE": "Zeit zu knapp? Sieh dir auf Wunsch Werbung an und versuch es mit +10 Sekunden erneut, oder hol dir im Endlosmodus ein Leben. Das Spiel zeigt jetzt gelegentlich Werbung.",
+    "ru": "Не хватило времени? По желанию посмотрите рекламу и попробуйте снова с +10 секундами или получите ещё одну жизнь в бесконечном режиме. Теперь в игре иногда бывает реклама.",
+    "ar-SA": "لم يكفك الوقت؟ شاهد إعلانًا إن أردت وأعد المحاولة مع 10 ثوانٍ إضافية، أو احصل على روح أخرى في الوضع اللانهائي. تعرض اللعبة الآن إعلانات من حين لآخر.",
+    "hi": "समय कम पड़ गया? चाहें तो विज्ञापन देखें और +10 सेकंड के साथ फिर कोशिश करें, या अंतहीन मोड में एक और जान पाएँ। गेम में अब कभी-कभी विज्ञापन आते हैं।",
+    "id": "Kehabisan waktu? Kalau mau, tonton iklan dan coba lagi dengan +10 detik, atau dapatkan satu nyawa lagi di mode tanpa akhir. Kini ada iklan sesekali.",
+    "zh-Hans": "时间不够？可以选择看广告，多10秒再试一次，或在无尽模式中多得一条命。游戏现在会偶尔显示广告。",
+    "ja": "時間が足りない？広告を見ると+10秒で再挑戦、エンドレスではライフを1つ追加できます。ときどき広告が表示されるようになりました。"
 }
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
