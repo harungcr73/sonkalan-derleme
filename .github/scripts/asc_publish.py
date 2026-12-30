@@ -10,13 +10,31 @@ import glob, hashlib, json, os, sys, time, traceback
 import jwt, requests
 
 HOST = "https://api.appstoreconnect.apple.com"
-VERSION = "1.0.0"
-WN = {}  # ilk sürümde güncelleme notu olmaz
+VERSION = "1.1.0"
+WN = {
+    "tr": "Artık istersen reklam izleyip gecenin altınını 2'ye katlayabilirsin. Oyunda geceler arasında ara sıra reklam çıkıyor; internetsiz de oynanıyor.",
+    "en-US": "You can now watch an ad, if you like, to double the gold you earned that night. The game shows occasional ads between nights and still plays offline.",
+    "es-ES": "Ahora puedes ver un anuncio, si quieres, para duplicar el oro de la noche. Hay anuncios ocasionales entre noches y se sigue jugando sin conexión.",
+    "pt-BR": "Agora você pode ver um anúncio, se quiser, para dobrar o ouro da noite. Há anúncios ocasionais entre as noites e o jogo ainda funciona offline.",
+    "fr-FR": "Vous pouvez maintenant regarder une pub, si vous voulez, pour doubler l'or de la nuit. Quelques pubs apparaissent entre les nuits et le jeu reste jouable hors ligne.",
+    "de-DE": "Du kannst jetzt auf Wunsch Werbung ansehen und das Gold der Nacht verdoppeln. Zwischen den Nächten erscheint gelegentlich Werbung, offline spielbar bleibt es.",
+    "ru": "Теперь по желанию можно посмотреть рекламу и удвоить золото за ночь. Между ночами иногда бывает реклама, играть можно и без интернета.",
+    "ar-SA": "يمكنك الآن مشاهدة إعلان إن أردت لمضاعفة ذهب الليلة. تظهر إعلانات من حين لآخر بين الليالي، وما زالت اللعبة تعمل دون إنترنت.",
+    "hi": "अब चाहें तो विज्ञापन देखकर उस रात का सोना दोगुना करें। रातों के बीच कभी-कभी विज्ञापन आते हैं और गेम ऑफ़लाइन भी चलता है।",
+    "id": "Kini kamu bisa menonton iklan, kalau mau, untuk menggandakan emas malam itu. Ada iklan sesekali di antara malam dan gim tetap bisa dimainkan offline.",
+    "zh-Hans": "现在可以选择观看广告，让当晚的金币翻倍。夜晚之间会偶尔出现广告，仍可离线游玩。",
+    "ja": "広告を見ると、その夜のゴールドを2倍にできるようになりました（任意）。夜の合間にときどき広告が表示されます。オフラインでも遊べます。",
+}
 BUNDLE = os.environ["BUNDLE_ID"]
 ASSETS = os.environ.get("ASSETS", "assets")
-SITE = "https://harungcr73.github.io/devuyanmasin-privacy/"
-URL = SITE  # gizlilik
-SUPPORT = "https://github.com/harungcr73/devuyanmasin-privacy/issues"
+KOK = "https://devuyanmasin.vercel.app/"
+
+
+def web(loc, yol=""):
+    """Site adresi: Türkçe kökte, diğer diller /en/ altında. yol: "", "destek/", "gizlilik/" """
+    return KOK + ("" if loc == "tr" else "en/") + yol
+
+
 _tok = [0, ""]
 
 
@@ -156,7 +174,7 @@ def adres(a):
         print("SURUM", v["attributes"]["versionString"], s)
         for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
             if s in EDIT:
-                dene(l["attributes"]["locale"] + " adres", lambda: patch("/v1/appStoreVersionLocalizations/%s" % l["id"], "appStoreVersionLocalizations", l["id"], {"supportUrl": SUPPORT}))
+                dene(l["attributes"]["locale"] + " adres", lambda: patch("/v1/appStoreVersionLocalizations/%s" % l["id"], "appStoreVersionLocalizations", l["id"], {"supportUrl": web(l["attributes"]["locale"], "destek/"), "marketingUrl": web(l["attributes"]["locale"])}))
         for l in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"]):
             print("  ", l["attributes"]["locale"], l["attributes"].get("marketingUrl"), l["attributes"].get("supportUrl"))
     for i in get("/v1/apps/%s/appInfos" % a["id"]):
@@ -164,7 +182,7 @@ def adres(a):
         print("BILGI", s)
         for l in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"]):
             if s in EDIT:
-                dene(l["attributes"]["locale"] + " gizlilik", lambda: patch("/v1/appInfoLocalizations/%s" % l["id"], "appInfoLocalizations", l["id"], {"privacyPolicyUrl": URL}))
+                dene(l["attributes"]["locale"] + " gizlilik", lambda: patch("/v1/appInfoLocalizations/%s" % l["id"], "appInfoLocalizations", l["id"], {"privacyPolicyUrl": web(l["attributes"]["locale"], "gizlilik/")}))
         for l in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"]):
             print("  ", l["attributes"]["locale"], l["attributes"].get("privacyPolicyUrl"))
 
@@ -181,7 +199,7 @@ def metin(a):
     il = {x["attributes"]["locale"]: x["id"] for x in get("/v1/appInfos/%s/appInfoLocalizations" % i["id"])}
     vl = {x["attributes"]["locale"]: x["id"] for x in get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"])}
     for loc, (name, sub, desc, kw, promo) in L.items():
-        at = {"name": name, "subtitle": sub, "privacyPolicyUrl": URL}
+        at = {"name": name, "subtitle": sub, "privacyPolicyUrl": web(loc, "gizlilik/")}
         assert len(name) <= 30 and len(sub) <= 30 and len(kw) <= 100 and len(promo) <= 170, loc
         if loc in il:
             dene(loc + " bilgi", lambda: patch("/v1/appInfoLocalizations/%s" % il[loc], "appInfoLocalizations", il[loc], at))
@@ -190,7 +208,7 @@ def metin(a):
             if r is None:
                 at["name"] = YEDEK[loc]
                 dene(loc + " bilgi (yedek ad)", lambda: create("/v1/appInfoLocalizations", "appInfoLocalizations", dict(at, locale=loc), {"appInfo": rel("appInfos", i["id"])}))
-        vt = {"description": desc, "keywords": kw, "promotionalText": promo, "supportUrl": SUPPORT}
+        vt = {"description": desc, "keywords": kw, "promotionalText": promo, "supportUrl": web(loc, "destek/"), "marketingUrl": web(loc)}
         if VERSION != "1.4.0" and loc in WN:
             vt["whatsNew"] = WN[loc]
         if not vl.get(loc):
@@ -211,7 +229,7 @@ def yas(a):
         "horrorOrFearThemes": "NONE", "gunsOrOtherWeapons": "NONE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE",
         "sexualContentOrNudity": "NONE", "sexualContentGraphicAndNudity": "NONE", "alcoholTobaccoOrDrugUseOrReferences": "NONE", "medicalOrTreatmentInformation": "NONE",
         "gamblingSimulated": "NONE", "contests": "NONE", "gambling": False, "unrestrictedWebAccess": False, "lootBox": False, "messagingAndChat": False,
-        "userGeneratedContent": False, "advertising": False, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
+        "userGeneratedContent": False, "advertising": True, "healthOrWellnessTopics": False, "parentalControls": False, "ageAssurance": False, "socialMedia": False,
     }
     at = {k: v for k, v in want.items() if k in cur}
     for _ in range(6):
@@ -309,9 +327,9 @@ NOT = """1. Purpose: Dev Uyanmasın! ("Don't Wake the Giant!") is a single-playe
 
 3. Sharing: after a Daily Giant night, the share button copies a short score text and opens a wa.me link, where the player chooses whether and to whom to send it. The game itself has no server, chat or user profile.
 
-4. External services: none. The game makes no network requests (the share button opens an external link) and uses no third-party SDKs, analytics, ads or AI services at run time. Progress is saved only on the device.
+4. External services: Google AdMob (Google Mobile Ads SDK) shows ads, and Google's User Messaging Platform shows the consent form where required (EEA/UK/CH). The app does not request App Tracking Transparency and does not access the IDFA. There are no analytics or AI services at run time and no server of our own. Progress is saved only on the device.
 
-5. Advertising: none. In-App Purchase: none. Gold is earned by playing and cannot be bought.
+5. Advertising: an interstitial ad after every 3rd finished night (not in the first 3 nights, at least 2 minutes apart) and an optional rewarded ad on the result screen, WATCH AD, which doubles the gold of that night. In-App Purchase: none. Gold is earned by playing and cannot be bought.
 
 6. Game code and drawings are our own. The giants' voices are synthetic, not recordings of real people. Fonts are under the SIL Open Font License; recorded sound effects are public domain (CC0). The app works the same in all regions."""
 
